@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prop Firm Margin Calculator</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17253b;--text:#edf3ff;--muted:#a8b6cc;--line:#2b3b55;--accent:#63b3ed;--green:#35c98a;--orange:#ffbd59;--red:#ff6b78}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#08101d,#101d32 65%,#0b1220);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+.wrap{max-width:1040px;margin:32px auto;padding:0 18px}.hero{margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0}.hero p{color:var(--muted);max-width:720px;margin:0}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 40px #0003}.panel h2{font-size:18px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}input,select{width:100%;background:#0c1728;color:var(--text);border:1px solid #344761;border-radius:10px;padding:12px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #63b3ed22}.hint{font-size:12px;color:var(--muted);margin-top:5px}.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:15px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;margin-top:4px;letter-spacing:-.03em}.metric small{color:var(--muted)}.good{color:var(--green)}.warn{color:var(--orange)}.bad{color:var(--red)}.rulebox{margin-top:16px;padding:15px;border-radius:12px;background:#0c1728;border:1px solid var(--line)}.rulebox h3{margin:0 0 8px;font-size:15px}.rulebox p,.rulebox li{color:#d4deed;font-size:13px}.rulebox ul{margin:8px 0 0;padding-left:18px}.note{white-space:pre-wrap;background:#0a1423;border:1px solid var(--line);border-radius:12px;padding:15px;color:#dce8fa;font-size:13px;min-height:180px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--accent);color:#071321}button.secondary{background:#263953;color:var(--text);border:1px solid #405674}.disclaimer{font-size:12px;color:var(--muted);margin-top:16px}.footer{color:var(--muted);font-size:12px;text-align:center;margin:22px 0}.riskline{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:13px}.riskline b{font-variant-numeric:tabular-nums}.burn{margin-top:14px;padding:12px 14px;border:1px solid #ff6b7866;background:#ff6b7810;border-radius:12px}.burn h4,.riskbox h4{margin:0 0 6px;font-size:14px}.burn h4{color:var(--red)}.riskbox{margin-top:14px;padding:12px 14px;border:1px solid #35c98a66;background:#35c98a10;border-radius:12px}.riskbox h4{color:var(--green)}.pricebox{background:#0c1728;border:1px solid #344761;border-radius:10px;padding:10px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}.pricebox strong{font-size:22px;letter-spacing:-.02em;color:var(--green)}.pricebox strong.na{color:var(--orange);font-size:15px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 9px;color:var(--muted);font-size:11px;margin:0 5px 5px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{margin:20px auto}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Outil de gestion du risque</div>
+    <h1>Prop Firm Margin Calculator</h1>
+    <p>Choisis ta Prop Firm et son plan, indique le capital, l’instrument et le prix actuel. La calculatrice estime la marge, le lot maximum et un lot prudent, puis prépare une note récapitulative des règles.</p>
+    <div style="margin-top:12px"><span class="tag">Calcul local dans ton navigateur</span><span class="tag">Pas besoin de compte</span><span class="tag">Note copiable</span></div>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Paramètres du compte</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="firm">Prop Firm</label>
+          <select id="firm"></select>
+        </div>
+        <div class="field">
+          <label for="plan">Plan</label>
+          <select id="plan"></select>
+        </div>
+        <div class="field full">
+          <label>Prix du plan (frais du challenge)</label>
+          <div class="pricebox"><span id="planPriceLbl" class="hint" style="margin:0"></span><strong id="planPrice">—</strong></div>
+          <div class="hint" id="planPriceHint"></div>
+        </div>
+        <div class="field">
+          <label for="capital">Capital du compte (USD)</label>
+          <input id="capital" type="number" min="1" step="100" value="5000" list="sizes"><datalist id="sizes"></datalist>
+        </div>
+        <div class="field">
+          <label for="instrument">Instrument</label>
+          <select id="instrument">
+            <option value="EURUSD">EURUSD</option><option value="GBPUSD">GBPUSD</option><option value="USDJPY">USDJPY</option>
+            <option value="XAUUSD">XAUUSD (Or)</option><option value="US100">US100 / NAS100</option><option value="US30">US30</option><option value="US500">US500 / SPX500</option><option value="GER40">GER40 / DAX</option><option value="BTCUSD">BTCUSD</option><option value="CUSTOM">Autre / spécifications personnalisées</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="price">Prix actuel</label>
+          <input id="price" type="number" min="0.000001" step="any" value="1.08">
+          <div class="hint">Saisis le prix affiché sur ta plateforme. Il n’est pas récupéré automatiquement.</div>
+        </div>
+        <div class="field">
+          <label for="marginRule">Limite Margin Rule (%)</label>
+          <input id="marginRule" type="number" min="1" max="100" step="1" value="80">
+          <div class="hint">Valeur modifiable. 80 % est une hypothèse de calcul, pas une règle universelle des Prop Firms.</div>
+        </div>
+        <div class="field">
+          <label for="reserve">Réserve de sécurité (%)</label>
+          <input id="reserve" type="number" min="0" max="90" step="5" value="50">
+          <div class="hint">Pour le Safe Lot, on utilise seulement cette part de la marge autorisée.</div>
+        </div>
+        <div class="field full" id="customFields" style="display:none">
+          <div class="fields">
+            <div class="field"><label for="customLev">Levier personnalisé (ex. 100 pour 1:100)</label><input id="customLev" type="number" min="1" value="100"></div>
+            <div class="field"><label for="contract">Taille du contrat par lot</label><input id="contract" type="number" min="0.000001" step="any" value="100000"></div>
+            <div class="field"><label for="marginFactor">Facteur de marge en USD par unité de contrat</label><input id="marginFactor" type="number" min="0.000001" step="any" value="1"></div>
+          </div>
+          <div class="hint">À régler selon les spécifications du symbole chez ton broker. Sans ces données, le résultat n’est qu’une estimation.</div>
+        </div>
+      </div>
+      <div class="disclaimer">Le calcul suppose que le compte est en USD, que toute la marge du compte est disponible et qu’il n’y a aucune autre position ouverte. La marge réelle dépend du broker, du type de compte, de la devise de base et des spécifications du contrat.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Résultat de la marge</h2>
+      <div class="results">
+        <div class="metric"><span>Levier appliqué</span><strong id="leverage">—</strong><small id="levNote">Selon le plan</small></div>
+        <div class="metric"><span>Marge autorisée estimée</span><strong id="allowedMargin">—</strong><small id="rulePct">Limite sélectionnée</small></div>
+        <div class="metric"><span>MAX LOT SIZE</span><strong id="maxLot">—</strong><small>Plafond théorique</small></div>
+        <div class="metric"><span>SAFE LOT SIZE</span><strong class="good" id="safeLot">—</strong><small>Avec réserve de sécurité</small></div>
+      </div>
+      <div class="rulebox">
+        <h3>Margin Rule – explication</h3>
+        <p id="marginExplanation">La marge utilisée par une position doit rester sous la limite choisie ci-dessus.</p>
+        <p id="calcDetails"></p>
+      </div>
+      <div class="rulebox">
+        <h3>Règles du plan sélectionné</h3>
+        <div id="planRules"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:18px">
+    <h2>Note finale à copier</h2>
+    <div class="note" id="finalNote" aria-live="polite"></div>
+    <div class="actions"><button id="copyBtn">Copier la note</button><button class="secondary" id="resetBtn">Réinitialiser</button></div>
+    <div class="disclaimer">Les règles ci-dessous sont des résumés indicatifs. Vérifie toujours les conditions de ton compte dans le dashboard et le contrat d’achat : les règles peuvent changer selon la date d’achat, l’option choisie et la phase.</div>
+  </section>
+  <div class="footer">Prop Firm Margin Calculator · Version locale · Vérifie les spécifications de ton broker avant de trader.</div>
+</div>
+<script>
+const plans = {
+ "Goat Funded Trader": {
+  "2-Step GOAT": {lev:{forex:100,index:20,crypto:2,gold:20},daily:4,max:10,dd:"10 % statique",float:"Pas de plafond flottant dédié sur le modèle GOAT standard. Goat Guard séparé en funded.",target:"8 % phase 1 / 6 % phase 2",news:"Vérifier les restrictions de news du compte.",guard:"Goat Guard en funded : déclenchement à 2 % de perte flottante combinée ; impact sur le compte/profit split selon les conditions."},
+  "2-Step GOAT – 1% Floating": {lev:{forex:100,index:20,crypto:2,gold:20},daily:4,max:10,dd:"10 % statique",float:"Limite dure de perte flottante combinée : 1 % du capital initial, toutes phases incluses.",target:"8 % phase 1 / 6 % phase 2",news:"Vérifier les restrictions de news du compte.",guard:"Pas de Goat Guard sur cette variante 1 % Floating."},
+  "2-Step Premium": {lev:{forex:100,index:20,crypto:2,gold:20},daily:4,max:10,dd:"10 % statique",float:"Goat Guard funded : seuil de perte flottante combinée de 2 % ; premier déclenchement réduit le profit split, second peut entraîner une violation.",target:"10 % phase 1 / 5 % ou 6 % phase 2",news:"Vérifier les restrictions de news du compte.",guard:"Daily DD configurable à 3 %, 4 % ou 5 % selon l’option achetée."},
+  "2-Step Standard (anciens comptes)": {lev:{forex:100,index:20,crypto:2,gold:20},daily:5,max:10,dd:"10 % statique",float:"Goat Guard en funded ; conditions à confirmer selon contrat.",target:"10 % phase 1 / 5 % phase 2",news:"Vérifier les restrictions de news du compte.",guard:"Modèle indiqué comme ancien / non disponible à l’achat neuf."},
+  "Instant Premium": {lev:{forex:50,index:10,crypto:2,gold:10},daily:3,max:6,dd:"6 % trailing intraday",float:"Limite flottante 1,5 % ; certaines dates d’achat peuvent appliquer 1 %.",target:"Pas de cible d’évaluation (instant funded)",news:"Vérifier les restrictions de news du compte.",guard:"Règles de payout et seuil flottant variables selon date d’achat."},
+  "Instant Daily": {lev:{forex:50,index:10,crypto:2,gold:10},daily:0,max:3,dd:"3 % trailing qui se verrouille au solde initial",float:"Limite flottante combinée 1 %.",target:"Pas de profit target",news:"Vérifier les restrictions de news du compte.",guard:"Pas de daily drawdown annoncé ; validité et règles de payout spécifiques."}
+ },
+ "FundingPips": {
+  "2 Step Flex": {lev:{forex:100,index:20,crypto:2,gold:20},daily:4,max:12,dd:"12 % maximum (selon modèle Flex)",float:"Pas de limite flottante séparée confirmée ici ; respecter le drawdown global.",target:"10 % phase 1 / 8 % phase 2",news:"Master : fenêtre de restriction autour des news à fort impact et discours ; vérifier les conditions actuelles.",guard:"Overnight/weekend : vérifier l’add-on Swing pour le Master."},
+  "QT Power 2-Step": {lev:{forex:30,index:10,crypto:2,gold:10},daily:4,max:8,dd:"8 % maximum",float:"Pas de limite flottante séparée confirmée ici ; respecter les limites DD.",target:"6 % phase 1 / 6 % phase 2",news:"Restrictions dépendantes de la phase et des conditions officielles.",guard:"Minimum 4 jours de trading par phase selon les règles QT Power."}
+ },
+ "FTMO": {
+  "2-Step Challenge": {lev:{forex:100,index:100,crypto:3,gold:100},daily:5,max:10,dd:"10 % statique",float:"Pas de limite flottante indépendante ; equity incluse dans les limites de perte.",target:"10 % phase 1 / 5 % Verification",news:"Restrictions spécifiques selon instrument et type de compte ; vérifier les règles FTMO.",guard:"Perte journalière max 5 %."},
+  "1-Step": {lev:{forex:100,index:100,crypto:3,gold:100},daily:3,max:10,dd:"10 % end-of-day trailing",float:"Equity incluse dans les limites de perte.",target:"10 % objectif",news:"Vérifier les règles du compte 1-Step.",guard:"Perte journalière max 3 %."}
+ },
+ "FundedNext": {
+  "Stellar 2-Step": {lev:{forex:100,index:20,crypto:2,gold:20},daily:5,max:10,dd:"10 % maximum",float:"Equity flottante compte dans les limites de drawdown ; vérifier modèle exact.",target:"8 % phase 1 / 5 % phase 2",news:"Vérifier les restrictions selon modèle et phase.",guard:"Levier et limites peuvent différer selon modèle."}
+ }
+};
+const prices={
+ "Goat Funded Trader|2-Step GOAT":{cur:"$",p:{5000:36,10000:65,25000:148,50000:288,100000:458}},
+ "Goat Funded Trader|2-Step Standard (anciens comptes)":{cur:"$",p:{25000:228,50000:338,100000:594,200000:1174}},
+ "FundingPips|2 Step Flex":{cur:"$",p:{5000:32,10000:59,25000:159,50000:269,100000:499}},
+ "FundingPips|QT Power 2-Step":{cur:"$",p:{10000:60,20000:120,50000:230,100000:432}},
+ "FTMO|2-Step Challenge":{cur:"€",p:{10000:89,25000:250,50000:345,100000:540,200000:1080}},
+ "FTMO|1-Step":{cur:"€",p:{10000:79,25000:199,50000:319,100000:499,200000:999}},
+ "FundedNext|Stellar 2-Step":{cur:"$",p:{6000:49.99,15000:109.99,25000:189.99,50000:269.99,100000:529.99,200000:1049.99}}
+};
+const $=id=>document.getElementById(id);
+const firms=Object.keys(plans);
+function populateFirms(){ $("firm").innerHTML=firms.map(f=>`<option>${f}</option>`).join(""); populatePlans();}
+function populatePlans(){const f=$("firm").value;const names=Object.keys(plans[f]);$("plan").innerHTML=names.map(n=>`<option>${n}</option>`).join(""); update();}
+function getPlan(){return plans[$("firm").value][$("plan").value]}
+function getInstrumentData(p){
+ const inst=$("instrument").value;
+ const levs=p.lev;
+ if(inst==="CUSTOM")return {lev:Number($("customLev").value)||1,contract:Number($("contract").value)||1,factor:Number($("marginFactor").value)||1,label:"Personnalisé"};
+ if(["EURUSD","GBPUSD","USDJPY"].includes(inst))return {lev:levs.forex,contract:100000,factor:inst==="USDJPY"?1/Number($("price").value||1):1,label:"Forex · contrat 100 000"};
+ if(inst==="XAUUSD")return {lev:levs.gold||levs.forex,contract:100,factor:1,label:"Or · hypothèse 100 oz/lot"};
+ if(inst==="BTCUSD")return {lev:levs.crypto,contract:1,factor:1,label:"Crypto · hypothèse 1 BTC/lot"};
+ return {lev:levs.index,contract:1,factor:1,label:"Indice · hypothèse 1 unité/lot"};
+}
+function fmt(n,d=2){return Number.isFinite(n)?n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}):"—"}
+function update(){
+ const p=getPlan(); if(!p)return;
+ const cap=Number($("capital").value),price=Number($("price").value),limit=Math.min(100,Math.max(1,Number($("marginRule").value)||80))/100,reserve=Math.min(90,Math.max(0,Number($("reserve").value)||0))/100;
+ $("customFields").style.display=$("instrument").value==="CUSTOM"?"block":"none";
+
+ const pr=prices[$("firm").value+"|"+$("plan").value];
+ let priceTxt="Non trouvé", priceLbl="", priceHint="Prix introuvable pour ce plan : vérifie-le sur le site de la firm.", priceNote="Prix du plan : non trouvé (à vérifier sur le site de la firm)";
+ $("sizes").innerHTML="";
+ $("planPrice").className="";
+ if(pr){
+  const sizes=Object.keys(pr.p).map(Number).sort((a,b)=>a-b);
+  $("sizes").innerHTML=sizes.map(z=>`<option value="${z}">`).join("");
+  const list=sizes.map(z=>fmt(z,0)+" $ → "+fmt(pr.p[z],2)+" "+pr.cur).join(" · ");
+  const v=pr.p[cap];
+  if(v!=null){priceTxt=fmt(v,2)+" "+pr.cur;priceLbl="Compte de "+fmt(cap,0)+" $";priceHint="Tarifs publics relevés en ligne (hors promos et codes de réduction). Tailles et prix : "+list;priceNote="Prix du plan : "+fmt(v,2)+" "+pr.cur+" (frais du challenge, hors promo)";}
+  else{priceTxt="—";priceLbl="";priceHint="Pas de prix pour un compte de "+fmt(cap,0)+" $ sur ce plan. Tailles et prix : "+list;priceNote="Prix du plan : taille "+fmt(cap,0)+" $ non proposée";}
+ } else {$("planPrice").className="na";}
+ $("planPrice").textContent=priceTxt;$("planPriceLbl").textContent=priceLbl;$("planPriceHint").textContent=priceHint;
+ const data=getInstrumentData(p); const lev=data.lev;
+ const marginPerLot=(data.contract*price*data.factor)/lev;
+ const allowed=cap*limit;
+ const max=marginPerLot>0?allowed/marginPerLot:0;
+ const safe=max*(1-reserve);
+ $("leverage").textContent=lev?`1:${fmt(lev,0)}`:"—";
+ $("levNote").textContent=`${data.label} · levier du plan`;
+ $("allowedMargin").textContent=fmt(allowed,2)+" $";
+ $("rulePct").textContent=`${fmt(limit*100,0)} % du capital`;
+ $("maxLot").textContent=fmt(max,3);
+ $("safeLot").textContent=fmt(safe,3);
+ $("marginExplanation").textContent=`La calculatrice limite la marge estimée à ${fmt(limit*100,0)} % du capital. La marge utilisée est la garantie immobilisée pour ouvrir la position ; ce n’est pas le drawdown ni la perte maximale autorisée.`;
+ $("calcDetails").textContent=`Marge estimée pour 1 lot : ${fmt(marginPerLot,2)} $. Formule : contrat × prix × facteur ÷ levier. Marge disponible théorique : ${fmt(allowed,2)} $.`;
+ const flMap={"2-Step GOAT – 1% Floating":{pct:1,hard:true},"Instant Premium":{pct:1.5,hard:true},"Instant Daily":{pct:1,hard:true},"2-Step GOAT":{pct:2,hard:false},"2-Step Premium":{pct:2,hard:false}};
+ const fl=flMap[$("plan").value]||null;
+ const dailyUsd=p.daily?cap*p.daily/100:null, maxUsd=cap*p.max/100;
+ const cands=[1,p.daily?p.daily/4:p.max/6]; if(fl)cands.push(fl.pct/2);
+ const riskPct=Math.max(0.05,Math.floor(Math.min(...cands)*20)/20), riskUsd=cap*riskPct/100;
+ const killers=[p.max]; if(p.daily)killers.push(p.daily); if(fl&&fl.hard)killers.push(fl.pct);
+ const oneShot=Math.min(...killers);
+ const nDaily=p.daily?Math.ceil(p.daily/riskPct):null, nMax=Math.ceil(p.max/riskPct);
+ const burnItems=[
+  p.daily?`Perte journalière ≥ <b>${p.daily} %</b> (${fmt(dailyUsd,2)} $), flottant inclus → compte perdu`:`Pas de Daily Drawdown annoncé sur ce modèle`,
+  `Drawdown maximum ≥ <b>${p.max} %</b> (${fmt(maxUsd,2)} $) — ${p.dd}`+(/trailing/i.test(p.dd)?` : le seuil suit tes profits, il monte mais ne redescend pas`:``),
+  fl?(fl.hard?`Perte flottante combinée ≥ <b>${fl.pct} %</b> (${fmt(cap*fl.pct/100,2)} $) → violation dure`:`Perte flottante combinée ≥ ${fl.pct} % (${fmt(cap*fl.pct/100,2)} $) → Goat Guard (profit split réduit, 2e déclenchement = violation possible)`):`Perte flottante : ${p.float}`,
+  `Dépasser le MAX LOT SIZE estimé (${fmt(max,3)} lot) : marge &gt; ${fmt(limit*100,0)} % du capital (${fmt(allowed,2)} $)`,
+  `Autres : ${p.guard}`
+ ];
+ const riskHtml=`<div class="riskbox"><h4>Risque par trade conseillé pour ce plan</h4>
+  <div class="riskline"><span>Risque conseillé</span><b class="good">${fmt(riskPct,2)} % = ${fmt(riskUsd,2)} $</b></div>
+  <div class="riskline"><span>Pertes consécutives avant le Daily DD</span><b>${nDaily?nDaily+" trades":"—"}</b></div>
+  <div class="riskline"><span>Pertes consécutives avant le Max DD</span><b>${nMax} trades</b></div>
+  <div class="riskline"><span>Risque qui brûle le compte en 1 trade</span><b class="bad">≥ ${fmt(oneShot,2)} % (${fmt(cap*oneShot/100,2)} $)</b></div>
+  <div class="hint">Estimation prudente : min(1 %, ¼ du Daily DD ou 1/6 du Max DD, ½ du seuil flottant). Ce n’est pas une règle de la firm ; ajuste selon ta stratégie.</div></div>`;
+ const burnHtml=`<div class="burn"><h4>Règles qui brûlent le compte</h4><ul>${burnItems.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ const rules=`<ul><li>Objectif : ${p.target}</li><li>Daily Drawdown : ${p.daily? p.daily+" %":"Aucune limite quotidienne annoncée dans ce modèle"}</li><li>Maximum Drawdown : ${p.dd} (${p.max} %)</li><li>Floating Loss : ${p.float}</li><li>Autres règles : ${p.guard}</li><li>News / positions : ${p.news}</li></ul>`+riskHtml+burnHtml;
+ $("planRules").innerHTML=rules;
+ const plain=h=>h.replace(/<[^>]+>/g,"").replace(/&gt;/g,">");
+ const note=`NOTE FINALE – ${$("firm").value} / ${$("plan").value}
+Capital : ${fmt(cap,2)} USD
+${priceNote}
+Instrument : ${$("instrument").selectedOptions[0].text}
+Prix saisi : ${fmt(price,5)}
+Levier appliqué : 1:${fmt(lev,0)}
+Margin Rule utilisée pour cette estimation : ${fmt(limit*100,0)} % du capital
+Marge estimée pour 1 lot : ${fmt(marginPerLot,2)} USD
+MAX LOT SIZE estimé : ${fmt(max,3)}
+SAFE LOT SIZE conseillé : ${fmt(safe,3)} (réserve de ${fmt(reserve*100,0)} %)
+
+RÈGLES DU PLAN
+Objectifs : ${p.target}
+Daily Drawdown : ${p.daily? p.daily+" %":"Aucune limite quotidienne annoncée dans ce modèle"}
+Maximum Drawdown : ${p.dd} (${p.max} %)
+Floating Loss : ${p.float}
+Autres règles : ${p.guard}
+News / positions : ${p.news}
+
+RISQUE PAR TRADE CONSEILLÉ
+${fmt(riskPct,2)} % = ${fmt(riskUsd,2)} USD par trade
+Pertes consécutives avant Daily DD : ${nDaily?nDaily:"—"} / avant Max DD : ${nMax}
+Risque qui brûle le compte en 1 trade : ≥ ${fmt(oneShot,2)} % (${fmt(cap*oneShot/100,2)} USD)
+
+RÈGLES QUI BRÛLENT LE COMPTE
+${burnItems.map(x=>"- "+plain(x)).join("\n")}
+
+IMPORTANT
+La limite de marge ${fmt(limit*100,0)} % est le paramètre de calcul choisi, pas une règle universelle de la Prop Firm. Les tailles de contrat des indices, métaux et cryptos sont des hypothèses modifiables via « Autre / spécifications personnalisées ». Les positions déjà ouvertes, les commissions, conversions de devises et règles propres au broker ne sont pas incluses. Vérifie les conditions officielles du compte avant de trader.`;
+ $("finalNote").textContent=note;
+}
+$("firm").addEventListener("change",populatePlans);
+["plan","capital","instrument","price","marginRule","reserve","customLev","contract","marginFactor"].forEach(id=>$(id).addEventListener("input",update));
+$("instrument").addEventListener("change",update);
+$("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("finalNote").textContent);$("copyBtn").textContent="Note copiée ✓";setTimeout(()=>$("copyBtn").textContent="Copier la note",1600)}catch(e){alert("Copie impossible sur ce navigateur. Sélectionne la note et copie-la manuellement.")}});
+$("resetBtn").addEventListener("click",()=>{ $("capital").value=5000;$("price").value=1.08;$("marginRule").value=80;$("reserve").value=50;$("firm").selectedIndex=0;populatePlans();});
+populateFirms();
+</script>
+</body>
+</html>
